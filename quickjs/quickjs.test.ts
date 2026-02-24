@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertInstanceOf, assertIsError } from '@std/assert'
 import {
+    BooleanValue,
     ErrorOccurredWhileRunningFFIExecution,
     ListValue,
     NumberValue,
@@ -81,6 +82,32 @@ Deno.test('QuickJS passed Array<number>', async () => {
     const 숫자 = result.codeFile!.ranScope!.getVariable('숫자')
     assertInstanceOf(숫자, ListValue)
     assertEquals(숫자.toPrint(), '[20, 30]')
+})
+
+Deno.test('QuickJS passed boolean', async () => {
+    const session = new YaksokSession()
+    await session.extend(new QuickJS())
+
+    session.addModule(
+        'main',
+        `
+번역(QuickJS), (par)에 (target)이 포함
+***
+    return par.includes(target)
+***
+
+결과 = "안녕하세요"에 "안녕"이 포함
+`,
+    )
+
+    const results = await session.runModule('main')
+    const result = results.get('main')!
+
+    assert(result.reason === 'finish')
+    const 결과 = result.codeFile!.ranScope!.getVariable('결과')
+    assertInstanceOf(결과, BooleanValue)
+    assertEquals(결과.value, true)
+    assertEquals(결과.toPrint(), '참')
 })
 
 Deno.test('JavaScript bridge function passed object', async () => {

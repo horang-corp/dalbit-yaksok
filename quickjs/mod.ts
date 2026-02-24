@@ -6,6 +6,7 @@ import {
 import type { QuickJSContext, QuickJSWASMModule } from 'quickjs-emscripten-core'
 
 import {
+    BooleanValue,
     ErrorInFFIExecution,
     ListValue,
     NumberValue,
@@ -139,6 +140,8 @@ function convertJSDataIntoQuickJSData(data: any, context: QuickJSContext) {
         return context.newString(data)
     } else if (typeof data === 'number') {
         return context.newNumber(data)
+    } else if (typeof data === 'boolean') {
+        return context.newBool(data)
     } else if (Array.isArray(data)) {
         const arrayData = [...data]
 
@@ -174,6 +177,8 @@ function convertJSDataIntoYaksok(data: unknown): ValueType {
         return new StringValue(data)
     } else if (typeof data === 'number') {
         return new NumberValue(data)
+    } else if (typeof data === 'boolean') {
+        return new BooleanValue(data)
     } else if (Array.isArray(data)) {
         return new ListValue(data.map(convertJSDataIntoYaksok))
     }
